@@ -1,0 +1,339 @@
+/* LOGIN PAGE: only the form card (same design as Register) */
+
+.login-page {
+  position: relative;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 32px 20px;
+  overflow: hidden;
+  font-family: "Segoe UI", Arial, sans-serif;
+  color: #103765;
+  background: #f4f9fe;
+}
+
+/* soft floating glows behind the card */
+.login-glow {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.login-glow-1 {
+  top: -140px;
+  left: 12%;
+  width: 380px;
+  height: 380px;
+  background: radial-gradient(circle, rgba(237, 174, 22, 0.22), transparent 70%);
+  animation: loginDrift 12s ease-in-out infinite alternate;
+}
+
+.login-glow-2 {
+  right: -100px;
+  bottom: -140px;
+  width: 440px;
+  height: 440px;
+  background: radial-gradient(circle, rgba(110, 175, 235, 0.28), transparent 70%);
+  animation: loginDrift 14s ease-in-out infinite alternate-reverse;
+}
+
+/* THE CARD */
+
+.login-card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 460px;
+  padding: 34px 32px;
+  background: #ffffff;
+  border: 1px solid #e1edf8;
+  border-radius: 18px;
+  box-shadow: 0 20px 44px rgba(16, 55, 101, 0.12);
+  overflow: hidden;
+  animation: loginCardIn 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both,
+             loginFloat 6s ease-in-out 1s infinite;
+}
+
+/* yellow shimmer line on top of the card */
+.login-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  background: linear-gradient(90deg, #103c70, #edae16, #ffd45e, #edae16, #103c70);
+  background-size: 200% 100%;
+  animation: loginShimmer 4s linear infinite;
+}
+
+.login-card:hover {
+  box-shadow: 0 26px 54px rgba(16, 55, 101, 0.18);
+}
+
+.login-logo {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-bottom: 14px;
+  color: #103765;
+  font-size: 22px;
+  font-weight: 850;
+  letter-spacing: -0.8px;
+  text-decoration: none;
+}
+
+.login-logo span {
+  color: #edae16;
+  font-size: 13px;
+  letter-spacing: 0;
+}
+
+.login-head {
+  margin-bottom: 20px;
+}
+
+.login-head h1 {
+  margin: 0 0 6px;
+  color: #103765;
+  font-size: 30px;
+  font-weight: 850;
+  letter-spacing: -0.8px;
+}
+
+.login-head p {
+  margin: 0;
+  color: #61738a;
+  font-size: 14px;
+}
+
+.login-alert {
+  margin-bottom: 16px;
+  padding: 11px 14px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  animation: loginFadeUp 0.4s ease both;
+}
+
+.login-alert.error {
+  background: #ffe6ea;
+  color: #a8203f;
+  border: 1px solid #f7c4cd;
+}
+
+.login-alert.success {
+  background: #dff5f0;
+  color: #0b7561;
+  border: 1px solid #b8e6dc;
+}
+
+/* FORM */
+
+.login-form {
+  display: grid;
+  gap: 16px;
+}
+
+/* fields appear one after another */
+.login-form > * {
+  animation: loginFadeUp 0.6s ease both;
+}
+.login-form > :nth-child(1) { animation-delay: 0.25s; }
+.login-form > :nth-child(2) { animation-delay: 0.35s; }
+.login-form > :nth-child(3) { animation-delay: 0.45s; }
+.login-form > :nth-child(4) { animation-delay: 0.55s; }
+
+.login-field {
+  display: grid;
+  gap: 6px;
+}
+
+.login-field label {
+  color: #18395f;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.login-field input {
+  width: 100%;
+  height: 46px;
+  padding: 0 14px;
+  border: 1.5px solid #dbe7f3;
+  border-radius: 10px;
+  background: #f9fbfe;
+  color: #103765;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s, transform 0.2s;
+}
+
+.login-field input::placeholder {
+  color: #94a3b8;
+}
+
+.login-field input:focus {
+  border-color: #edae16;
+  background: #ffffff;
+  box-shadow: 0 0 0 4px rgba(237, 174, 22, 0.2);
+  transform: translateY(-1px);
+}
+
+.login-pass {
+  position: relative;
+}
+
+.login-pass input {
+  padding-right: 64px;
+}
+
+.login-toggle {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #103c70;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.login-toggle:hover {
+  background: #eef4fb;
+}
+
+.login-remember {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #52647a;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.login-remember input {
+  width: 16px;
+  height: 16px;
+  accent-color: #103c70;
+}
+
+.login-btn {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  height: 48px;
+  margin-top: 2px;
+  border: 0;
+  border-radius: 28px;
+  background: #103c70;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 10px 20px rgba(16, 60, 112, 0.25);
+  transition: transform 0.25s, background 0.25s, color 0.25s, box-shadow 0.25s;
+}
+
+/* shine sweep on hover */
+.login-btn::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -70%;
+  width: 40%;
+  height: 100%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  transform: skewX(-20deg);
+}
+
+.login-btn:hover:not(:disabled) {
+  background: #f1b51c;
+  color: #10345c;
+  transform: translateY(-2px);
+  box-shadow: 0 14px 24px rgba(237, 177, 27, 0.35);
+}
+
+.login-btn:hover:not(:disabled)::after {
+  left: 130%;
+  transition: left 0.7s ease;
+}
+
+.login-btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.login-bottom {
+  margin: 18px 0 0;
+  text-align: center;
+  color: #61738a;
+  font-size: 14px;
+  animation: loginFadeUp 0.6s ease 0.7s both;
+}
+
+.login-bottom a {
+  color: #103c70;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.login-bottom a:hover {
+  color: #d99b08;
+}
+
+/* ANIMATIONS */
+
+@keyframes loginCardIn {
+  from { opacity: 0; transform: translateY(40px) scale(0.96); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes loginFloat {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-8px); }
+}
+
+@keyframes loginFadeUp {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes loginShimmer {
+  to { background-position: -200% 0; }
+}
+
+@keyframes loginDrift {
+  from { transform: translate(0, 0) scale(1); }
+  to   { transform: translate(-70px, 50px) scale(1.2); }
+}
+
+@media (max-width: 480px) {
+  .login-card {
+    padding: 26px 20px;
+  }
+
+  .login-head h1 {
+    font-size: 26px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-card,
+  .login-card::before,
+  .login-glow,
+  .login-form > *,
+  .login-bottom,
+  .login-alert {
+    animation: none !important;
+  }
+
+  .login-btn,
+  .login-field input {
+    transition: none;
+  }
+}

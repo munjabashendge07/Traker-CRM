@@ -1,0 +1,399 @@
+/* =================================
+   TRAKER CRM - NETWORK PAGE
+================================= */
+
+.network-page {
+  background: #f4f9fe;
+  color: #52647a;
+  font-family: "Segoe UI", sans-serif;
+  min-height: 100vh;
+}
+
+/* HERO SECTION */
+
+.network-page .net-banner {
+  background: linear-gradient(135deg, #103765, #174d83);
+  padding: 40px 8% 36px;
+  text-align: center;
+  color: #fff;
+}
+
+.network-page .net-banner .eyebrow {
+  color: #edae16;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 2.5px;
+  margin-bottom: 10px;
+}
+
+.network-page .net-banner h1 {
+  color: #fff;
+  font-size: clamp(26px, 3.8vw, 40px);
+  font-weight: 750;
+  margin: 0 0 12px;
+  line-height: 1.2;
+}
+
+.network-page .net-banner h1 span {
+  color: #edae16;
+}
+
+.network-page .net-lead {
+  max-width: 640px;
+  margin: 0 auto;
+  color: #e0eaf5;
+  font-size: 15.5px;
+  line-height: 1.6;
+}
+
+/* COMMON SECTION HEADING */
+
+.network-page .net-heading {
+  text-align: center;
+  margin-bottom: 38px;
+}
+
+.network-page .net-heading span {
+  color: #d49a0b;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.network-page .net-heading h2 {
+  color: #103765;
+  font-size: clamp(27px, 3vw, 36px);
+  font-weight: 750;
+  margin: 12px 0;
+}
+
+.network-page .net-heading p {
+  color: #52647a;
+  font-size: 15px;
+  margin: 0;
+}
+
+/* INTERACTIVE SECTION */
+
+.network-page .net-section {
+  max-width: 1150px;
+  margin: 0 auto;
+  padding: 75px 25px;
+}
+
+/* TABS */
+
+.network-page .net-tabs {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 30px;
+}
+
+.network-page .net-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px 25px;
+  border: 1px solid #dce8f4;
+  border-radius: 9px;
+  background: #fff;
+  color: #103765;
+  font-size: 15px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.network-page .net-tab i {
+  font-size: 18px;
+}
+
+.network-page .net-tab:hover {
+  border-color: #103765;
+  background: #edf5fd;
+}
+
+.network-page .net-tab.active {
+  background: #103765;
+  color: #fff;
+  border-color: #103765;
+}
+
+.network-page .net-tab:focus-visible,
+.network-page .net-cta-button:focus-visible {
+  outline: 3px solid #edae16;
+  outline-offset: 4px;
+}
+
+/* TAB CONTENT */
+
+.network-page .net-tab-content {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  align-items: center;
+  gap: 35px;
+  padding: 40px;
+  background: #fff;
+  border: 1px solid #e1edf8;
+  border-radius: 16px;
+  box-shadow: 0 8px 25px rgba(16, 55, 101, 0.06);
+  animation: netFadeIn 0.3s ease;
+}
+
+.network-page .net-content-icon {
+  width: 125px;
+  height: 125px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 22px;
+  background: #fff4d7;
+  color: #103765;
+}
+
+.network-page .net-content-icon i {
+  font-size: 55px;
+}
+
+.network-page .net-content-text h3 {
+  color: #103765;
+  font-size: 25px;
+  font-weight: 750;
+  margin: 0 0 12px;
+}
+
+.network-page .net-content-text p {
+  color: #52647a;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.network-page .net-content-text ul {
+  list-style: none;
+  padding: 0;
+  margin: 20px 0 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.network-page .net-content-text li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: #344d68;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.network-page .net-content-text li i {
+  color: #d49a0b;
+  font-size: 16px;
+  margin-top: 2px;
+}
+
+/* WHY TRAKER CRM */
+
+.network-page .net-benefits {
+  background: #fff;
+  padding: 75px 8%;
+}
+
+.network-page .net-benefit-grid {
+  max-width: 1100px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.network-page .net-benefit-card {
+  padding: 32px 25px;
+  border: 1px solid #e1edf8;
+  border-radius: 14px;
+  background: #fafdff;
+  text-align: center;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.network-page .net-benefit-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 25px rgba(16, 55, 101, 0.09);
+}
+
+.network-page .net-benefit-icon {
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff1cb;
+  color: #103765;
+  border-radius: 13px;
+}
+
+.network-page .net-benefit-icon i {
+  font-size: 26px;
+}
+
+.network-page .net-benefit-card h3 {
+  color: #103765;
+  font-size: 19px;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.network-page .net-benefit-card p {
+  color: #52647a;
+  font-size: 14px;
+  line-height: 1.7;
+  margin: 0;
+}
+
+/* CTA SECTION */
+
+.network-page .net-cta {
+  max-width: 1100px;
+  margin: 65px auto;
+  padding: 45px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #103765, #174d83);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 25px;
+}
+
+.network-page .net-cta span {
+  color: #edae16;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.network-page .net-cta h2 {
+  color: #fff;
+  font-size: 29px;
+  font-weight: 750;
+  margin: 10px 0;
+}
+
+.network-page .net-cta p {
+  color: #e0eaf5;
+  font-size: 14px;
+  margin: 0;
+}
+
+.network-page .net-cta-button {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 23px;
+  background: #edae16;
+  color: #103765;
+  text-decoration: none;
+  border-radius: 8px;
+  font-weight: 750;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.network-page .net-cta-button:hover {
+  background: #ffc943;
+  color: #103765;
+  transform: translateY(-2px);
+}
+
+/* ANIMATION */
+
+@keyframes netFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 900px) {
+  .network-page .net-benefit-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .network-page .net-cta {
+    margin: 45px 20px;
+  }
+}
+
+@media (max-width: 650px) {
+  .network-page .net-banner {
+    padding: 55px 20px;
+  }
+
+  .network-page .net-section {
+    padding: 50px 18px;
+  }
+
+  .network-page .net-tabs {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .network-page .net-tab-content {
+    grid-template-columns: 1fr;
+    padding: 25px;
+    gap: 22px;
+  }
+
+  .network-page .net-content-icon {
+    width: 75px;
+    height: 75px;
+    border-radius: 15px;
+  }
+
+  .network-page .net-content-icon i {
+    font-size: 35px;
+  }
+
+  .network-page .net-content-text h3 {
+    font-size: 21px;
+  }
+
+  .network-page .net-content-text ul {
+    grid-template-columns: 1fr;
+  }
+
+  .network-page .net-benefits {
+    padding: 50px 18px;
+  }
+
+  .network-page .net-benefit-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .network-page .net-cta {
+    margin: 35px 18px;
+    padding: 30px 23px;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* REDUCED MOTION */
+
+@media (prefers-reduced-motion: reduce) {
+  .network-page *,
+  .network-page *::before,
+  .network-page *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

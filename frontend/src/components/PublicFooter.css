@@ -1,0 +1,133 @@
+.public-footer {
+  --pf-bg: #0d1b3e;
+  --pf-text: #c5cfe6;
+  --pf-accent: #f2c744;
+
+  width: 100%;
+  box-sizing: border-box;
+  background: var(--pf-bg);
+  color: var(--pf-text);
+  text-align: left;
+}
+
+.public-footer *,
+.public-footer *::before,
+.public-footer *::after {
+  box-sizing: border-box;
+}
+
+.public-footer__inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px 24px 16px;
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.public-footer__logo {
+  margin: 0 0 8px;
+  font-size: 1.3rem;
+  line-height: 1.1;
+  letter-spacing: 0.04em;
+  color: #ffffff;
+}
+
+.public-footer__logo span {
+  color: var(--pf-accent);
+}
+
+.public-footer__about {
+  margin: 0;
+  max-width: 46ch;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--pf-text);
+}
+
+.public-footer__heading {
+  margin: 0 0 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.public-footer__links ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 5px;
+}
+
+.public-footer__links a {
+  color: var(--pf-text);
+  text-decoration: none;
+  font-size: 0.88rem;
+}
+
+.public-footer__links a:hover,
+.public-footer__links a:focus-visible {
+  color: var(--pf-accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.public-footer__links a:focus-visible {
+  outline: 2px solid var(--pf-accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.public-footer__bottom {
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  padding: 10px 24px;
+  text-align: center;
+}
+
+.public-footer__bottom small {
+  font-size: 0.8rem;
+  color: var(--pf-text);
+}
+
+@media (max-width: 700px) {
+  .public-footer__inner {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    padding: 20px 20px 14px;
+  }
+}
+
+.public-footer__follow {
+  margin-top: 20px;
+}
+
+.public-footer__social {
+  display: flex;
+  gap: 10px;
+}
+
+.public-footer__social-link {
+  width: 38px;
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  transition: background 0.2s, color 0.2s, transform 0.2s;
+}
+
+.public-footer__social-link:hover,
+.public-footer__social-link:focus-visible {
+  background: var(--pf-accent);
+  color: var(--pf-bg);
+  transform: translateY(-2px);
+}
+
+.public-footer__social-link:focus-visible {
+  outline: 2px solid var(--pf-accent);
+  outline-offset: 3px;
+}

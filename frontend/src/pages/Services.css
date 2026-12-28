@@ -1,0 +1,155 @@
+/* ==============================
+   TRAKER CRM SERVICES PAGE
+============================== */
+
+.services-page {
+  background: #f4f9fe;
+  min-height: 100vh;
+  color: #52647a;
+  font-family: "Segoe UI", sans-serif;
+}
+
+/* HERO BANNER */
+
+.services-page .svc-banner {
+  background: linear-gradient(135deg, #103765, #174d83);
+  padding: 40px 8% 36px;
+  text-align: center;
+  color: #ffffff;
+}
+
+.services-page .svc-banner .eyebrow {
+  color: #edae16;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 2.5px;
+  margin-bottom: 10px;
+}
+
+.services-page .svc-banner h1 {
+  color: #ffffff;
+  font-size: clamp(26px, 3.8vw, 40px);
+  font-weight: 750;
+  line-height: 1.2;
+  margin: 0 auto 12px;
+}
+
+.services-page .svc-banner h1 span {
+  color: #edae16;
+}
+
+.services-page .svc-lead {
+  max-width: 640px;
+  margin: 0 auto;
+  color: #e0eaf5;
+  font-size: 15.5px;
+  line-height: 1.6;
+}
+
+/* SERVICES SECTION */
+
+.services-page .svc-section {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 65px 25px 85px;
+}
+
+.services-page .svc-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 25px;
+}
+
+/* SERVICE CARD */
+
+.services-page .svc-card {
+  position: relative;
+  background: #ffffff;
+  border: 1px solid #e1edf8;
+  border-radius: 14px;
+  padding: 32px 27px;
+  min-height: 220px;
+  box-shadow: 0 5px 20px rgba(16, 55, 101, 0.05);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.services-page .svc-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 12px 28px rgba(16, 55, 101, 0.12);
+}
+
+.services-page .svc-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 43px;
+  height: 43px;
+  background: #fff4d7;
+  color: #103765;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 800;
+  margin-bottom: 22px;
+}
+
+.services-page .svc-card h3 {
+  color: #103765;
+  font-size: 21px;
+  font-weight: 700;
+  margin: 0 0 13px;
+}
+
+.services-page .svc-card p {
+  color: #52647a;
+  font-size: 15px;
+  line-height: 1.75;
+  margin: 0;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 900px) {
+  .services-page .svc-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .services-page .svc-banner {
+    padding: 70px 6%;
+  }
+}
+
+@media (max-width: 600px) {
+  .services-page .svc-banner {
+    padding: 55px 20px;
+  }
+
+  .services-page .svc-banner h1 {
+    font-size: 34px;
+  }
+
+  .services-page .svc-lead {
+    font-size: 15px;
+  }
+
+  .services-page .svc-section {
+    padding: 40px 18px 55px;
+  }
+
+  .services-page .svc-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .services-page .svc-card {
+    min-height: auto;
+    padding: 27px 23px;
+  }
+}
+
+/* ACCESSIBILITY */
+
+@media (prefers-reduced-motion: reduce) {
+  .services-page .svc-card {
+    transition: none;
+  }
+}
