@@ -4,12 +4,14 @@ import dotenv from "dotenv";
 dotenv.config();
 
 const db = mysql.createPool({
-  host: process.env.DB_HOST,
-  user: process.env.DB_USER,
-  password: process.env.DB_PASSWORD,
-  database: process.env.DB_NAME,
+  host: process.env.DB_HOST || "localhost",
+  port: Number(process.env.DB_PORT || 3306),
+  user: process.env.DB_USER || "root",
+  password: process.env.DB_PASSWORD || "",
+  database: process.env.DB_NAME || "traker_crm",
   waitForConnections: true,
   connectionLimit: 10,
+  queueLimit: 0,
 });
 
 export const connectDB = async () => {
@@ -21,7 +23,7 @@ export const connectDB = async () => {
     connection.release();
   } catch (error) {
     console.error("MySQL Connection Failed:", error.message);
-    process.exit(1);
+    throw error;
   }
 };
 
