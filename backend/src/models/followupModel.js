@@ -1,5 +1,17 @@
 import db from "../config/db.js";
 
+// CHECK CUSTOMER ASSIGNMENT
+export const getCustomerAssignmentModel = async (customerId) => {
+  const [rows] = await db.execute(
+    `SELECT id, assignedTo
+     FROM customers
+     WHERE id = ?`,
+    [customerId]
+  );
+
+  return rows[0] || null;
+};
+
 // CREATE FOLLOW-UP
 export const createFollowupModel = async (followup) => {
   const {
@@ -84,7 +96,7 @@ export const getFollowupByIdModel = async (id) => {
     [id]
   );
 
-  return rows[0];
+  return rows[0] || null;
 };
 
 // GET EMPLOYEE FOLLOW-UP BY ID
@@ -102,7 +114,7 @@ export const getAssignedFollowupByIdModel = async (id, employeeId) => {
     [id, employeeId]
   );
 
-  return rows[0];
+  return rows[0] || null;
 };
 
 // UPDATE FOLLOW-UP
@@ -140,7 +152,9 @@ export const updateFollowupModel = async (id, data) => {
   values.push(id);
 
   await db.execute(
-    `UPDATE followups SET ${fields.join(", ")} WHERE id = ?`,
+    `UPDATE followups
+     SET ${fields.join(", ")}
+     WHERE id = ?`,
     values
   );
 
@@ -155,4 +169,4 @@ export const deleteFollowupModel = async (id) => {
   );
 
   return result.affectedRows;
-};
+}; 

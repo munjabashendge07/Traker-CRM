@@ -1,5 +1,6 @@
 import {
   createFollowupModel,
+  getCustomerAssignmentModel,
   getAllFollowupsModel,
   getAssignedFollowupsModel,
   getFollowupByIdModel,
@@ -8,11 +9,15 @@ import {
   deleteFollowupModel,
 } from "../models/followupModel.js";
 
+// CREATE FOLLOW-UP
 export const createFollowup = async (req, res) => {
   try {
-    if (req.user.role !== "admin") {
+    const role = String(req.user.role || "").toLowerCase();
+    const employeeId = req.user.id;
+
+    if (role !== "admin" && role !== "employee") {
       return res.status(403).json({
-        message: "Access denied. Admin only.",
+        message: "Access denied.",
       });
     }
 
@@ -29,14 +34,59 @@ export const createFollowup = async (req, res) => {
 
     if (!followupDate) {
       return res.status(400).json({
-        message: "Follow-up date is required",
+        message: "Follow-up date is required.",
       });
     }
 
-    if (!leadId && !customerId) {
+    if ((!leadId && !customerId) || (leadId && customerId)) {
       return res.status(400).json({
-        message: "Please select a Lead or Customer",
+        message: "Please select either a Lead or a Customer.",
       });
+    }
+
+    let finalAssignedTo = assignedTo || null;
+
+    // EMPLOYEE CAN CREATE FOLLOW-UP ONLY FOR OWN CUSTOMER
+    if (role === "employee") {
+      if (leadId) {
+        return res.status(403).json({
+          message: "Employees can create follow-ups only for their assigned customers.",
+        });
+      }
+
+      const customer = await getCustomerAssignmentModel(customerId);
+
+      if (!customer) {
+        return res.status(404).json({
+          message: "Customer not found.",
+        });
+      }
+
+      if (Number(customer.assignedTo) !== Number(employeeId)) {
+        return res.status(403).json({
+          message: "You can create follow-ups only for your assigned customers.",
+        });
+      }
+
+      // Automatically assign follow-up to logged-in employee
+      finalAssignedTo = employeeId;
+    }
+
+    // ADMIN CUSTOMER FOLLOW-UP
+    if (role === "admin" && customerId) {
+      const customer = await getCustomerAssignmentModel(customerId);
+
+      if (!customer) {
+        return res.status(404).json({
+          message: "Customer not found.",
+        });
+      }
+
+      // If admin did not select an employee,
+      // use the customer's assigned employee.
+      if (!finalAssignedTo) {
+        finalAssignedTo = customer.assignedTo || null;
+      }
     }
 
     const followupId = await createFollowupModel({
@@ -47,13 +97,13 @@ export const createFollowup = async (req, res) => {
       followupTime,
       notes,
       status,
-      assignedTo,
+      assignedTo: finalAssignedTo,
     });
 
     const followup = await getFollowupByIdModel(followupId);
 
     return res.status(201).json({
-      message: "Follow-up created successfully",
+      message: "Follow-up created successfully.",
       followup,
     });
   } catch (error) {
@@ -65,13 +115,16 @@ export const createFollowup = async (req, res) => {
   }
 };
 
+// GET FOLLOW-UPS
 export const getFollowups = async (req, res) => {
   try {
+    const role = String(req.user.role || "").toLowerCase();
+
     let followups;
 
-    if (req.user.role === "admin") {
+    if (role === "admin") {
       followups = await getAllFollowupsModel();
-    } else if (req.user.role === "employee") {
+    } else if (role === "employee") {
       followups = await getAssignedFollowupsModel(req.user.id);
     } else {
       return res.status(403).json({
@@ -80,7 +133,7 @@ export const getFollowups = async (req, res) => {
     }
 
     return res.status(200).json({
-      message: "Follow-ups fetched successfully",
+      message: "Follow-ups fetched successfully.",
       totalFollowups: followups.length,
       followups,
     });
@@ -93,13 +146,16 @@ export const getFollowups = async (req, res) => {
   }
 };
 
+// GET FOLLOW-UP BY ID
 export const getFollowupById = async (req, res) => {
   try {
+    const role = String(req.user.role || "").toLowerCase();
+
     let followup;
 
-    if (req.user.role === "admin") {
+    if (role === "admin") {
       followup = await getFollowupByIdModel(req.params.id);
-    } else if (req.user.role === "employee") {
+    } else if (role === "employee") {
       followup = await getAssignedFollowupByIdModel(
         req.params.id,
         req.user.id
@@ -112,12 +168,12 @@ export const getFollowupById = async (req, res) => {
 
     if (!followup) {
       return res.status(404).json({
-        message: "Follow-up not found",
+        message: "Follow-up not found.",
       });
     }
 
     return res.status(200).json({
-      message: "Follow-up fetched successfully",
+      message: "Follow-up fetched successfully.",
       followup,
     });
   } catch (error) {
@@ -129,15 +185,17 @@ export const getFollowupById = async (req, res) => {
   }
 };
 
+// UPDATE FOLLOW-UP
 export const updateFollowup = async (req, res) => {
   try {
     const { id } = req.params;
+    const role = String(req.user.role || "").toLowerCase();
 
     let existingFollowup;
 
-    if (req.user.role === "admin") {
+    if (role === "admin") {
       existingFollowup = await getFollowupByIdModel(id);
-    } else if (req.user.role === "employee") {
+    } else if (role === "employee") {
       existingFollowup = await getAssignedFollowupByIdModel(
         id,
         req.user.id
@@ -150,13 +208,13 @@ export const updateFollowup = async (req, res) => {
 
     if (!existingFollowup) {
       return res.status(404).json({
-        message: "Follow-up not found",
+        message: "Follow-up not found.",
       });
     }
 
     let updateData;
 
-    if (req.user.role === "admin") {
+    if (role === "admin") {
       updateData = req.body;
     } else {
       const {
@@ -175,7 +233,6 @@ export const updateFollowup = async (req, res) => {
         status,
       };
 
-      // Remove undefined fields
       Object.keys(updateData).forEach((key) => {
         if (updateData[key] === undefined) {
           delete updateData[key];
@@ -191,10 +248,13 @@ export const updateFollowup = async (req, res) => {
 
     await updateFollowupModel(id, updateData);
 
-    const followup = await getFollowupByIdModel(id);
+    const followup =
+      role === "admin"
+        ? await getFollowupByIdModel(id)
+        : await getAssignedFollowupByIdModel(id, req.user.id);
 
     return res.status(200).json({
-      message: "Follow-up updated successfully",
+      message: "Follow-up updated successfully.",
       followup,
     });
   } catch (error) {
@@ -206,15 +266,17 @@ export const updateFollowup = async (req, res) => {
   }
 };
 
+// DELETE FOLLOW-UP
 export const deleteFollowup = async (req, res) => {
   try {
     const { id } = req.params;
+    const role = String(req.user.role || "").toLowerCase();
 
     let existingFollowup;
 
-    if (req.user.role === "admin") {
+    if (role === "admin") {
       existingFollowup = await getFollowupByIdModel(id);
-    } else if (req.user.role === "employee") {
+    } else if (role === "employee") {
       existingFollowup = await getAssignedFollowupByIdModel(
         id,
         req.user.id
@@ -227,14 +289,14 @@ export const deleteFollowup = async (req, res) => {
 
     if (!existingFollowup) {
       return res.status(404).json({
-        message: "Follow-up not found",
+        message: "Follow-up not found.",
       });
     }
 
     await deleteFollowupModel(id);
 
     return res.status(200).json({
-      message: "Follow-up deleted successfully",
+      message: "Follow-up deleted successfully.",
     });
   } catch (error) {
     console.error("Delete Follow-up Error:", error);

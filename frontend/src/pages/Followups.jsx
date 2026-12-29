@@ -78,18 +78,25 @@ function Followups() {
     }
   };
 
-  // FETCH CUSTOMER AND LEAD OPTIONS (ADMIN ONLY)
+  // FETCH CUSTOMER AND LEAD OPTIONS
   const fetchOptions = async () => {
-    if (!isAdmin) return;
-
     try {
-      const [customerRes, leadRes] = await Promise.all([
-        axios.get(`${API_URL}/customers`, config),
-        axios.get(`${API_URL}/leads`, config),
-      ]);
+      if (isAdmin) {
+        const [customerRes, leadRes] = await Promise.all([
+          axios.get(`${API_URL}/customers`, config),
+          axios.get(`${API_URL}/leads`, config),
+        ]);
 
-      setCustomers(customerRes.data.customers || []);
-      setLeads(leadRes.data.leads || []);
+        setCustomers(customerRes.data.customers || []);
+        setLeads(leadRes.data.leads || []);
+      } else if (isEmployee) {
+        const response = await axios.get(
+          `${API_URL}/customers/my-assigned`,
+          config
+        );
+
+        setCustomers(response.data.customers || []);
+      }
     } catch (err) {
       setError(
         err.response?.data?.message ||
@@ -98,7 +105,7 @@ function Followups() {
     }
   };
 
-  // FETCH EMPLOYEES (ADMIN ONLY)
+  // FETCH EMPLOYEES
   const fetchEmployees = async () => {
     if (!isAdmin) return;
 
@@ -134,10 +141,8 @@ function Followups() {
     setEditingId(null);
   };
 
-  // OPEN ADD MODAL (ADMIN ONLY)
+  // OPEN ADD MODAL
   const openAddModal = () => {
-    if (!isAdmin) return;
-
     resetForm();
     setShowModal(true);
     setError("");
@@ -186,7 +191,7 @@ function Followups() {
       return;
     }
 
-    if (isAdmin && !form.relatedId) {
+    if (!editingId && !form.relatedId) {
       alert("Please select a customer or lead.");
       return;
     }
@@ -220,8 +225,6 @@ function Followups() {
             : null,
         };
       } else {
-        // Employee can update only follow-up details.
-        // Customer/Lead association and assignment cannot be changed.
         data = {
           followupType: form.followupType,
           followupDate: form.followupDate,
@@ -229,6 +232,11 @@ function Followups() {
           notes: form.notes,
           status: form.status,
         };
+
+        // Employee can create follow-up only for an assigned customer.
+        if (!editingId) {
+          data.customerId = Number(form.relatedId);
+        }
       }
 
       if (editingId) {
@@ -240,11 +248,6 @@ function Followups() {
 
         alert("Follow-up updated successfully.");
       } else {
-        if (!isAdmin) {
-          alert("Only Admin can create follow-ups.");
-          return;
-        }
-
         await axios.post(
           `${API_URL}/followups`,
           data,
@@ -388,7 +391,7 @@ function Followups() {
             </p>
           </div>
 
-          {isAdmin && (
+          {(isAdmin || isEmployee) && (
             <button
               className="followup-add-btn"
               onClick={openAddModal}
@@ -654,17 +657,27 @@ function Followups() {
 
                   {isEmployee && (
                     <div className="followup-form-group full-width">
-                      <label>Related Customer / Lead</label>
-                      <input
-                        value={
-                          followups.find((item) => item.id === editingId)
-                            ?.customerName ||
-                          followups.find((item) => item.id === editingId)
-                            ?.leadName ||
-                          ""
+                      <label>Select Assigned Customer</label>
+
+                      <select
+                        required
+                        value={form.relatedId}
+                        disabled={!!editingId}
+                        onChange={(e) =>
+                          setForm({
+                            ...form,
+                            relatedId: e.target.value,
+                          })
                         }
-                        disabled
-                      />
+                      >
+                        <option value="">Select Customer</option>
+
+                        {customers.map((customer) => (
+                          <option key={customer.id} value={customer.id}>
+                            {customer.name || customer.Name}
+                          </option>
+                        ))}
+                      </select>
                     </div>
                   )}
 
@@ -683,6 +696,7 @@ function Followups() {
                       <option value="Call">Call</option>
                       <option value="Meeting">Meeting</option>
                       <option value="Email">Email</option>
+                      <option value="WhatsApp">WhatsApp</option>
                     </select>
                   </div>
 

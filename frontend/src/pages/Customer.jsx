@@ -1,12 +1,11 @@
 import React, { useEffect, useState } from "react";
-import axios from "axios";
+import API from "../services/api";
 import Layout from "../components/Layout";
 import "./Customer.css";
 
-const API_URL = "http://localhost:5000/api/customers";
-
 function Customer() {
   const [customers, setCustomers] = useState([]);
+  const [employees, setEmployees] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [showModal, setShowModal] = useState(false);
@@ -27,16 +26,13 @@ function Customer() {
     city: "",
     address: "",
     status: "Active",
+    assignedTo: "",
     notes: "",
   };
 
   const [form, setForm] = useState(initialForm);
 
-  const getHeaders = () => ({
-    Authorization: `Bearer ${localStorage.getItem("token")}`,
-  });
-
-  // FETCH CUSTOMERS BASED ON ROLE
+  // FETCH CUSTOMERS
   const fetchCustomers = async () => {
     try {
       setLoading(true);
@@ -47,17 +43,13 @@ function Customer() {
       }
 
       const endpoint = isAdmin
-        ? API_URL
-        : `${API_URL}/my-assigned`;
+        ? "/customers"
+        : "/customers/my-assigned";
 
-      const response = await axios.get(endpoint, {
-        headers: getHeaders(),
-      });
-
+      const response = await API.get(endpoint);
       setCustomers(response.data.customers || []);
     } catch (error) {
       console.error("Fetch customers error:", error);
-
       alert(
         error.response?.data?.message ||
         "Unable to fetch customers"
@@ -67,24 +59,46 @@ function Customer() {
     }
   };
 
+  // FETCH EMPLOYEES FOR ADMIN
+  const fetchEmployees = async () => {
+    if (!isAdmin) return;
+
+    try {
+      const response = await API.get("/employees");
+      setEmployees(response.data.employees || []);
+    } catch (error) {
+      console.error("Fetch employees error:", error);
+      alert(
+        error.response?.data?.message ||
+        "Unable to fetch employees"
+      );
+    }
+  };
+
   useEffect(() => {
     fetchCustomers();
+
+    if (isAdmin) {
+      fetchEmployees();
+    }
   }, []);
 
   // INPUT CHANGE
   const handleChange = (e) => {
-    setForm({
-      ...form,
-      [e.target.name]: e.target.value,
-    });
+    const { name, value } = e.target;
+
+    setForm((previous) => ({
+      ...previous,
+      [name]: value,
+    }));
   };
 
-  // OPEN ADD MODAL - ADMIN ONLY
+  // OPEN ADD MODAL
   const openAddModal = () => {
     if (!isAdmin) return;
 
     setEditingId(null);
-    setForm(initialForm);
+    setForm({ ...initialForm });
     setShowModal(true);
   };
 
@@ -100,24 +114,47 @@ function Customer() {
       city: customer.city || "",
       address: customer.address || "",
       status: customer.status || "Active",
+      assignedTo: customer.assignedTo
+        ? String(customer.assignedTo)
+        : "",
       notes: customer.notes || "",
     });
 
     setShowModal(true);
   };
 
+  // CLOSE MODAL
+  const closeModal = () => {
+    if (saving) return;
+
+    setShowModal(false);
+    setEditingId(null);
+    setForm({ ...initialForm });
+  };
+
   // SAVE / UPDATE CUSTOMER
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    if (saving) return;
+
     try {
       setSaving(true);
 
+      const customerData = { ...form };
+
+      if (isAdmin) {
+        customerData.assignedTo = form.assignedTo
+          ? Number(form.assignedTo)
+          : null;
+      } else {
+        delete customerData.assignedTo;
+      }
+
       if (editingId) {
-        await axios.put(
-          `${API_URL}/${editingId}`,
-          form,
-          { headers: getHeaders() }
+        await API.put(
+          `/customers/${editingId}`,
+          customerData
         );
 
         alert("Customer updated successfully!");
@@ -127,21 +164,17 @@ function Customer() {
           return;
         }
 
-        await axios.post(API_URL, form, {
-          headers: getHeaders(),
-        });
-
+        await API.post("/customers", customerData);
         alert("Customer added successfully!");
       }
 
       setShowModal(false);
-      setForm(initialForm);
       setEditingId(null);
+      setForm({ ...initialForm });
 
       await fetchCustomers();
     } catch (error) {
       console.error("Save customer error:", error);
-
       alert(
         error.response?.data?.message ||
         "Unable to save customer"
@@ -151,8 +184,10 @@ function Customer() {
     }
   };
 
-  // DELETE CUSTOMER
+  // DELETE CUSTOMER - ADMIN ONLY
   const handleDelete = async (id) => {
+    if (!isAdmin) return;
+
     const confirmDelete = window.confirm(
       "Are you sure you want to delete this customer?"
     );
@@ -160,16 +195,11 @@ function Customer() {
     if (!confirmDelete) return;
 
     try {
-      await axios.delete(`${API_URL}/${id}`, {
-        headers: getHeaders(),
-      });
-
+      await API.delete(`/customers/${id}`);
       alert("Customer deleted successfully!");
-
       await fetchCustomers();
     } catch (error) {
       console.error("Delete customer error:", error);
-
       alert(
         error.response?.data?.message ||
         "Unable to delete customer"
@@ -177,7 +207,22 @@ function Customer() {
     }
   };
 
-  // SEARCH
+  // FORMAT WHATSAPP NUMBER
+  const getWhatsAppNumber = (phone) => {
+    let number = String(phone || "").replace(/\D/g, "");
+
+    if (number.startsWith("0")) {
+      number = number.substring(1);
+    }
+
+    if (number.length === 10) {
+      number = "91" + number;
+    }
+
+    return number.length >= 11 ? number : "";
+  };
+
+  // SEARCH CUSTOMERS
   const filteredCustomers = customers.filter((customer) => {
     const searchText = search.toLowerCase();
 
@@ -186,7 +231,8 @@ function Customer() {
       customer.email?.toLowerCase().includes(searchText) ||
       customer.phone?.toLowerCase().includes(searchText) ||
       customer.company?.toLowerCase().includes(searchText) ||
-      customer.city?.toLowerCase().includes(searchText)
+      customer.city?.toLowerCase().includes(searchText) ||
+      customer.assignedToName?.toLowerCase().includes(searchText)
     );
   });
 
@@ -226,6 +272,7 @@ function Customer() {
 
           {isAdmin && (
             <button
+              type="button"
               className="customer-add-btn"
               onClick={openAddModal}
             >
@@ -237,7 +284,6 @@ function Customer() {
 
         {/* STATISTICS */}
         <div className="customer-stats">
-
           <div className="customer-stat-card">
             <div className="customer-stat-icon total">
               <i className="bi bi-people"></i>
@@ -267,12 +313,10 @@ function Customer() {
               <h2>{inactiveCustomers}</h2>
             </div>
           </div>
-
         </div>
 
         {/* CUSTOMER TABLE */}
         <div className="customer-table-container">
-
           <div className="customer-table-header">
             <div>
               <h2>
@@ -304,6 +348,7 @@ function Customer() {
                   <th>Phone</th>
                   <th>Company</th>
                   <th>City</th>
+                  {isAdmin && <th>Assigned Employee</th>}
                   <th>Status</th>
                   <th>Actions</th>
                 </tr>
@@ -312,71 +357,165 @@ function Customer() {
               <tbody>
                 {loading ? (
                   <tr>
-                    <td colSpan="6" className="customer-empty">
+                    <td
+                      colSpan={isAdmin ? 7 : 6}
+                      className="customer-empty"
+                    >
                       Loading customers...
                     </td>
                   </tr>
                 ) : filteredCustomers.length === 0 ? (
                   <tr>
-                    <td colSpan="6" className="customer-empty">
+                    <td
+                      colSpan={isAdmin ? 7 : 6}
+                      className="customer-empty"
+                    >
                       No customers found.
                     </td>
                   </tr>
                 ) : (
-                  filteredCustomers.map((customer) => (
-                    <tr key={customer.id}>
-                      <td>
-                        <div className="customer-name-cell">
-                          <div className="customer-avatar">
-                            {customer.name?.charAt(0).toUpperCase()}
+                  filteredCustomers.map((customer) => {
+                    const whatsappNumber = getWhatsAppNumber(
+                      customer.phone
+                    );
+
+                    return (
+                      <tr key={customer.id}>
+                        <td>
+                          <div className="customer-name-cell">
+                            <div className="customer-avatar">
+                              {customer.name?.charAt(0).toUpperCase()}
+                            </div>
+
+                            <div>
+                              <strong>{customer.name}</strong>
+                              <small>
+                                {customer.email || "No email"}
+                              </small>
+                            </div>
                           </div>
+                        </td>
 
-                          <div>
-                            <strong>{customer.name}</strong>
-                            <small>
-                              {customer.email || "No email"}
-                            </small>
+                        <td>{customer.phone || "-"}</td>
+                        <td>{customer.company || "-"}</td>
+                        <td>{customer.city || "-"}</td>
+
+                        {isAdmin && (
+                          <td>
+                            {customer.assignedToName || "Unassigned"}
+                          </td>
+                        )}
+
+                        <td>
+                          <span
+                            className={`customer-status ${
+                              customer.status === "Active"
+                                ? "status-active"
+                                : "status-inactive"
+                            }`}
+                          >
+                            {customer.status || "-"}
+                          </span>
+                        </td>
+
+                        {/* ACTIONS */}
+                        <td>
+                          <div className="customer-actions">
+
+                            {/* EDIT */}
+                            <button
+                              type="button"
+                              className="customer-edit-btn"
+                              title="Edit Customer"
+                              onClick={() => handleEdit(customer)}
+                            >
+                              <i className="bi bi-pencil-square"></i>
+                            </button>
+
+                            {/* EMPLOYEE COMMUNICATION OPTIONS */}
+                            {isEmployee && (
+                              <>
+                                {/* CALL */}
+                                {customer.phone ? (
+                                  <a
+                                    href={`tel:${customer.phone}`}
+                                    className="customer-edit-btn"
+                                    title="Call Customer"
+                                  >
+                                    <i className="bi bi-telephone-fill"></i>
+                                  </a>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    className="customer-edit-btn"
+                                    title="Phone number not available"
+                                    disabled
+                                  >
+                                    <i className="bi bi-telephone-fill"></i>
+                                  </button>
+                                )}
+
+                                {/* WHATSAPP */}
+                                {whatsappNumber ? (
+                                  <a
+                                    href={`https://wa.me/${whatsappNumber}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="customer-edit-btn"
+                                    title="WhatsApp Chat"
+                                  >
+                                    <i className="bi bi-whatsapp"></i>
+                                  </a>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    className="customer-edit-btn"
+                                    title="Valid phone number not available"
+                                    disabled
+                                  >
+                                    <i className="bi bi-whatsapp"></i>
+                                  </button>
+                                )}
+
+                                {/* EMAIL */}
+                                {customer.email ? (
+                                  <a
+                                    href={`mailto:${customer.email}`}
+                                    className="customer-edit-btn"
+                                    title="Send Email"
+                                  >
+                                    <i className="bi bi-envelope-fill"></i>
+                                  </a>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    className="customer-edit-btn"
+                                    title="Email not available"
+                                    disabled
+                                  >
+                                    <i className="bi bi-envelope-fill"></i>
+                                  </button>
+                                )}
+                              </>
+                            )}
+
+                            {/* DELETE - ADMIN ONLY */}
+                            {isAdmin && (
+                              <button
+                                type="button"
+                                className="customer-delete-btn"
+                                title="Delete Customer"
+                                onClick={() => handleDelete(customer.id)}
+                              >
+                                <i className="bi bi-trash"></i>
+                              </button>
+                            )}
+
                           </div>
-                        </div>
-                      </td>
-
-                      <td>{customer.phone || "-"}</td>
-                      <td>{customer.company || "-"}</td>
-                      <td>{customer.city || "-"}</td>
-
-                      <td>
-                        <span
-                          className={`customer-status ${
-                            customer.status === "Active"
-                              ? "status-active"
-                              : "status-inactive"
-                          }`}
-                        >
-                          {customer.status || "-"}
-                        </span>
-                      </td>
-
-                      <td>
-                        <div className="customer-actions">
-                          <button
-                            className="customer-edit-btn"
-                            title="Edit"
-                            onClick={() => handleEdit(customer)}
-                          >
-                            <i className="bi bi-pencil-square"></i>
-                          </button>
-
-                          <button
-                            className="customer-delete-btn"
-                            title="Delete"
-                            onClick={() => handleDelete(customer.id)}
-                          >
-                            <i className="bi bi-trash"></i>
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))
+                        </td>
+                      </tr>
+                    );
+                  })
                 )}
               </tbody>
             </table>
@@ -385,14 +524,13 @@ function Customer() {
           <div className="customer-table-footer">
             Showing {filteredCustomers.length} of {customers.length} customers
           </div>
-
         </div>
 
         {/* ADD / EDIT MODAL */}
         {showModal && (
           <div
             className="customer-modal-overlay"
-            onClick={() => setShowModal(false)}
+            onClick={closeModal}
           >
             <div
               className="customer-modal"
@@ -407,8 +545,10 @@ function Customer() {
                 </div>
 
                 <button
+                  type="button"
                   className="customer-close-btn"
-                  onClick={() => setShowModal(false)}
+                  onClick={closeModal}
+                  disabled={saving}
                 >
                   <i className="bi bi-x-lg"></i>
                 </button>
@@ -486,6 +626,27 @@ function Customer() {
                     </select>
                   </div>
 
+                  {isAdmin && (
+                    <div className="customer-form-group full-width">
+                      <label>Assign Employee</label>
+                      <select
+                        name="assignedTo"
+                        value={form.assignedTo}
+                        onChange={handleChange}
+                      >
+                        <option value="">Unassigned</option>
+                        {employees.map((employee) => (
+                          <option
+                            key={employee.id}
+                            value={employee.id}
+                          >
+                            {employee.name} ({employee.email})
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+
                   <div className="customer-form-group full-width">
                     <label>Address</label>
                     <textarea
@@ -514,7 +675,8 @@ function Customer() {
                   <button
                     type="button"
                     className="customer-cancel-btn"
-                    onClick={() => setShowModal(false)}
+                    onClick={closeModal}
+                    disabled={saving}
                   >
                     Cancel
                   </button>
@@ -531,7 +693,6 @@ function Customer() {
                         : "Save Customer"}
                   </button>
                 </div>
-
               </form>
             </div>
           </div>
